@@ -1,0 +1,9 @@
+{
+  "id": "cerebro",
+  "name": "Cerebro",
+  "version": "4.1.0",
+  "minAppVersion": "1.5.0",
+  "description": "Cerebro: universo de notas, grafo 3D, asistente local y diario en una sola vista.",
+  "author": "AgenticOS",
+  "isDesktopOnly": false
+}
