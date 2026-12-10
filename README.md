@@ -4,7 +4,7 @@ Sistema de notas local con Obsidian que se abre desde un USB en Linux, Windows y
 
 ![Universo 3D de Cerebro: cada punto es una nota y las líneas son sus enlaces](docs/universo.gif)
 
-**[Leer el informe completo](docs/informe.md)** · [versión web](https://USUARIO.github.io/obsidian-portable-cerebro/)
+**[Leer el informe completo](docs/informe.md)** · [versión web](https://AlessioGonzalez.github.io/obsidian-portable-cerebro/)
 
 ## Qué hay aquí
 
