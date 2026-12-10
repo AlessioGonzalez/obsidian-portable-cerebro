@@ -42,11 +42,9 @@ El detalle de cada prueba está en el apartado 4 del informe.
 
 Las tareas, la agenda y los títulos de las pestañas están difuminados a propósito.
 
-
-
 ## Licencia
 
-Código y documentación bajo licencia [MIT](LICENSE).
+Código y documentación bajo licencia [MIT](LICENSE). Obsidian es software de terceros y este proyecto no está afiliado a él.
 
 ---
 

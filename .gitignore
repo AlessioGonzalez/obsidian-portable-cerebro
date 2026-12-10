@@ -1,0 +1,12 @@
+# Obsidian no se redistribuye: cada uno lo descarga de la web oficial
+*.AppImage
+*.dmg
+*.exe
+app-64.7z
+# Datos de Obsidian y del plugin (ajustes, rutas, nombres)
+datos/
+data.json
+.obsidian/
+# Sistema
+.DS_Store
+Thumbs.db
