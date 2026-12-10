@@ -16,7 +16,6 @@ Un vault de Obsidian es una carpeta de archivos Markdown. Eso lo hace fácil de 
 
 **Objetivo.** Montar un vault local, portable en Linux, Windows y macOS, con un panel de inicio propio, que los agentes de IA mantengan con reglas explícitas y que no contenga datos privados, de forma que se pueda enseñar o copiar.
 
-**Créditos de diseño.** El aspecto visual de la versión 4 del panel imita el de una aplicación mostrada en un vídeo de TikTok de @eight.aesthetics. El código se escribió desde cero; las ideas técnicas (universo 3D, correo IMAP de solo lectura, secretos en el llavero del sistema, lanzadores para exFAT) son propias.
 
 ## 2. Materiales
 
