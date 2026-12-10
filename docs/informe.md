@@ -2,6 +2,8 @@
 
 **Fecha:** 2026-12-10 · **Versión del informe:** 1.0 · **Autor:** Autor
 
+![Universo 3D de Cerebro: cada punto es una nota y las líneas son sus enlaces](universo.gif)
+
 ## Resumen
 Se describe un sistema de notas personal basado en Obsidian que cumple cuatro requisitos: los archivos están solo en local (sin nube), se puede abrir desde un USB en Linux, Windows y macOS sin instalar nada, tiene un panel de inicio propio (plugin "Cerebro") con un grafo 3D de las notas, y los agentes de IA de Claude Code escriben y ordenan las notas siguiendo unas reglas fijas. El método combina Obsidian 1.15.1 empaquetado en modo portable, unos lanzadores que sortean la falta de enlaces simbólicos en exFAT, un plugin en JavaScript de 1.576 líneas sin dependencias y un archivo de reglas (`CLAUDE.md`) que fija dónde y cómo se escribe cada nota. Además se aplicó un procedimiento para quitar del vault los datos privados. Resultado: el vault de 39 notas y 183 enlaces se abre desde el USB en Linux, el plugin carga sus 11 secciones sin errores y la búsqueda de datos privados da cero coincidencias. Limitaciones: la versión portable no se probó en Windows ni en macOS, la copia del USB no se sincroniza sola y el USB no está cifrado.
 
@@ -15,7 +17,6 @@ Un vault de Obsidian es una carpeta de archivos Markdown. Eso lo hace fácil de 
 - **Quién mantiene el orden.** Si un asistente de IA escribe notas (informes, resúmenes, pendientes), sin reglas acaba creando duplicados, carpetas sueltas o notas con datos sensibles.
 
 **Objetivo.** Montar un vault local, portable en Linux, Windows y macOS, con un panel de inicio propio, que los agentes de IA mantengan con reglas explícitas y que no contenga datos privados, de forma que se pueda enseñar o copiar.
-
 
 ## 2. Materiales
 
