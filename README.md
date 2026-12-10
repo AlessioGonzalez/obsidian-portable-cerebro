@@ -42,9 +42,7 @@ El detalle de cada prueba está en el apartado 4 del informe.
 
 Las tareas, la agenda y los títulos de las pestañas están difuminados a propósito.
 
-## Créditos
 
-El aspecto visual de la versión 4 del panel imita el de una aplicación mostrada en un vídeo de TikTok de @eight.aesthetics. El código se escribió desde cero. Obsidian es software de terceros y este proyecto no está afiliado a él.
 
 ## Licencia
 
