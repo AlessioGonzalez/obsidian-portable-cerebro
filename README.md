@@ -1,6 +1,6 @@
 # Obsidian portable + Cerebro
 
-Sistema de notas local con Obsidian que se abre desde un USB en Linux, Windows y macOS sin instalar nada, con un panel de inicio propio (**Cerebro**: universo 3D de las notas, diario y asistente local) y reglas para que los agentes de IA de Claude Code escriban y ordenen las notas solos. Todo documentado como un informe científico, para que cualquiera pueda replicarlo.
+Sistema de notas local con Obsidian que se abre desde un USB en Linux, Windows y macOS sin instalar nada, con un panel de inicio propio (**Cerebro**: universo 3D de las notas o de todos los archivos del ordenador, 13 formas de galaxia y figuras, hasta 12.000 partículas, diario y asistente local) y reglas para que los agentes de IA de Claude Code escriban y ordenen las notas solos. Todo documentado como un informe científico, para que cualquiera pueda replicarlo.
 
 ![Universo 3D de Cerebro: cada punto es una nota y las líneas son sus enlaces](docs/universo.gif)
 
@@ -29,18 +29,22 @@ Sistema de notas local con Obsidian que se abre desde un USB en Linux, Windows y
 |---|---|
 | Lanzador de Linux | Probado |
 | Lanzadores de Windows y macOS | Preparados, sin probar en equipos reales |
-| Cerebro en Obsidian 1.15.1 (Linux) | Probado: 11 secciones sin errores |
+| Cerebro 4.2 en Obsidian 1.15.1 (Linux) | Probado: 11 secciones sin errores |
+| Universo con 12.000 partículas | Probado: 3,8 ms por fotograma |
+| Modo Ordenador (todos los archivos de la carpeta personal) | Probado en Linux: 21.559 archivos en menos de 0,1 s, sin leer su contenido |
 | Correo IMAP en Cerebro | Sin probar contra un servidor real |
 
 El detalle de cada prueba está en el apartado 4 del informe.
 
 ## Capturas
 
-| Inicio | IA |
+| Modo Ordenador | Inicio |
 |---|---|
-| ![Inicio de Cerebro](docs/figuras/obsidian-inicio.png) | ![Sección IA de Cerebro](docs/figuras/obsidian-ia.png) |
+| ![Universo en modo Ordenador](docs/figuras/obsidian-ordenador.png) | ![Inicio de Cerebro](docs/figuras/obsidian-inicio.png) |
 
-Las tareas, la agenda y los títulos de las pestañas están difuminados a propósito.
+![Formas nuevas: espiral barrada, elíptica, anillo, remolino y sombrero](docs/figuras/obsidian-formas.png)
+
+Las tareas, la leyenda de carpetas y los títulos de las pestañas están tapados a propósito.
 
 ## Licencia
 
@@ -50,4 +54,4 @@ Código y documentación bajo licencia [MIT](LICENSE). Obsidian es software de t
 
 ## English summary
 
-A local-only Obsidian setup that runs from a USB stick on Linux, Windows and macOS without installing anything. It includes **Cerebro**, a dependency-free Obsidian plugin with a 3D "universe" of your notes, a mood journal and an offline assistant, plus rules that let Claude Code agents write and file notes consistently. The launchers work around exFAT's lack of symlinks, which Chromium needs, by running Obsidian on a temporary copy of its data folder. A privacy procedure and script keep personal data out of the vault. Everything is written up as a replicable report in Spanish: [docs/informe.md](docs/informe.md).
+A local-only Obsidian setup that runs from a USB stick on Linux, Windows and macOS without installing anything. It includes **Cerebro**, a dependency-free Obsidian plugin with a 3D "universe" of your notes (or of every file in your home folder, up to 12,000 particles and 13 shapes), a mood journal and an offline assistant, plus rules that let Claude Code agents write and file notes consistently. The launchers work around exFAT's lack of symlinks, which Chromium needs, by running Obsidian on a temporary copy of its data folder. A privacy procedure and script keep personal data out of the vault. Everything is written up as a replicable report in Spanish: [docs/informe.md](docs/informe.md).

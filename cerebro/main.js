@@ -10,7 +10,7 @@ const NAV = [
   ['custom', 'A medida', 'layout-grid'], ['connections', 'Conexiones', 'plug'], ['ai', 'IA', 'audio-lines'], ['journal', 'Diario', 'book-open'], ['calendar', 'Calendario', 'calendar'],
   ['today', 'Hoy', 'calendar-check'], ['search', 'Buscar', 'search'], ['ask', 'Preguntar', 'sparkles']];
 const DEFAULTS = {
-  v: 4, shape: 'cerebro', auto: true, particles: true, links: true, accent: '#ffffff', city: 'Madrid', lat: 40.4168, lon: -3.7038,
+  v: 4, shape: 'cerebro', source: 'vault', auto: true, particles: true, links: true, accent: '#ffffff', city: 'Madrid', lat: 40.4168, lon: -3.7038,
   weather: true, density: 6000, greet: '', pinned: [], voice: true, section: 'universe', done: { d: '', c: [] }, listen: false,
   conn: { mail: { on: false, preset: 'icloud', host: '', port: 993, user: '' }, cal: { on: false }, music: { on: true, player: '' } },
 };
@@ -319,7 +319,8 @@ class ConnSec {
   }
 }
 const SHAPES = [['cerebro', 'Cerebro'], ['galaxia', 'Galaxia'], ['nebulosa', 'Nebulosa'], ['supernova', 'Supernova'],
-  ['esfera', 'Esfera'], ['cinta', 'Cinta'], ['arbol', 'Árbol'], ['atomo', 'Átomo']];
+  ['esfera', 'Esfera'], ['cinta', 'Cinta'], ['arbol', 'Árbol'], ['atomo', 'Átomo'],
+  ['barrada', 'Espiral barrada'], ['eliptica', 'Elíptica'], ['anillo', 'Anillo'], ['remolino', 'Remolino'], ['sombrero', 'Sombrero']];
 
 
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -350,6 +351,7 @@ function makeShape(key, n) {
   }
   const mob = (u, v) => { const k = 1.5, h = 1 + v * Math.cos(u * k); return [h * Math.cos(u), v * Math.sin(u * k) * 1.2, h * Math.sin(u)]; };
   const cl = []; for (let i = 0; i < 6; i++) { const c = sph(r), d = 0.35 + r() * 0.4; cl.push([c[0] * d * 1.4, c[1] * d * 1.4, c[2] * d * 1.4, 0.18 + r() * 0.16]); }
+  const rw = (t) => { const d = 0.09 + t * 0.82, a = t * 4.4; return [d * Math.cos(a), d * Math.sin(a)]; }; // brazo del remolino
   const rr = rng(99), rays = []; for (let i = 0; i < 18; i++) rays.push(sph(rr));
   for (let i = 0; i < n; i++) {
     if (key === 'cerebro') {
@@ -369,6 +371,29 @@ function makeShape(key, n) {
       if (q < 0.12) { const u = sph(r), d = r() * 0.3; put(i, u[0] * d, u[1] * d, u[2] * d); continue; }
       if (q < 0.3) { const u = rays[Math.floor(r() * 18)], d = 0.3 + r() * 1.0; put(i, u[0] * d, u[1] * d, u[2] * d); continue; }
       const u = sph(r), d = 1 + gauss(r) * 0.04; put(i, u[0] * d, u[1] * d, u[2] * d);
+    } else if (key === 'barrada') { // bulbo + barra + 2 brazos que nacen en los extremos de la barra
+      const q = r();
+      if (q < 0.14) { put(i, gauss(r) * 0.2, gauss(r) * 0.08, gauss(r) * 0.2); continue; }
+      if (q < 0.4) { put(i, (r() * 2 - 1) * 0.55 + gauss(r) * 0.03, gauss(r) * 0.03, gauss(r) * 0.06); continue; }
+      const t = Math.pow(r(), 0.85), d = 0.5 + t * 0.7, a = (r() < 0.5 ? 0 : Math.PI) + t * 3.3, sp = gauss(r) * (0.15 + t * 0.1);
+      put(i, d * Math.cos(a) - sp * Math.sin(a), gauss(r) * 0.03, d * Math.sin(a) + sp * Math.cos(a));
+    } else if (key === 'eliptica') { // elipsoide denso al centro con borde que se difumina
+      const u = sph(r), d = Math.pow(r(), 1.1) + gauss(r) * 0.04; put(i, u[0] * d * 1.05, u[1] * d * 0.6, u[2] * d * 0.8);
+    } else if (key === 'anillo') { // objeto de Hoag: núcleo redondo y anillo separado
+      if (r() < 0.32) { const u = sph(r), d = Math.pow(r(), 0.6) * 0.3; put(i, u[0] * d, u[1] * d * 0.85, u[2] * d); continue; }
+      const a = r() * 6.2832, d = 0.88 + gauss(r) * 0.07; put(i, d * Math.cos(a), gauss(r) * 0.035, d * Math.sin(a));
+    } else if (key === 'remolino') { // 2 brazos finos + compañera pequeña al final de uno
+      const q = r();
+      if (q < 0.13) { put(i, gauss(r) * 0.14, gauss(r) * 0.06, gauss(r) * 0.14); continue; }
+      if (q < 0.22) { const e = rw(1), f = rw(0.96), dx = e[0] - f[0], dz = e[1] - f[1], m = Math.hypot(dx, dz); put(i, e[0] + dx / m * 0.15 + gauss(r) * 0.08, gauss(r) * 0.05, e[1] + dz / m * 0.15 + gauss(r) * 0.08); continue; }
+      const t = Math.pow(r(), 0.9), p = rw(t), a = t * 4.4, sg = r() < 0.5 ? 1 : -1, sp = gauss(r) * (0.025 + t * 0.03);
+      put(i, sg * (p[0] + sp * Math.cos(a)), gauss(r) * 0.02, sg * (p[1] + sp * Math.sin(a)));
+    } else if (key === 'sombrero') { // bulbo grande + disco fino con anillo de polvo vacío y plano medio libre
+      let x, y, z;
+      if (r() < 0.5) { const u = sph(r), d = Math.cbrt(r()) * 0.58; x = u[0] * d; y = u[1] * d * 0.72; z = u[2] * d; }
+      else { let d = 0.28 + Math.pow(r(), 0.7) * 0.82; if (d > 0.62 && d < 0.7) d += 0.08; const a = r() * 6.2832; x = d * Math.cos(a); z = d * Math.sin(a); y = gauss(r) * 0.03; }
+      if (x * x + z * z > 0.09) y = (y < 0 ? -1 : 1) * Math.max(Math.abs(y), 0.04);
+      put(i, x, y, z);
     } else if (key === 'esfera') {
       const y = 1 - (i + 0.5) * 2 / n, rr = Math.sqrt(1 - y * y), a = i * 2.39996323; put(i, rr * Math.cos(a), y, rr * Math.sin(a));
     } else if (key === 'cinta') {
@@ -778,30 +803,96 @@ function attachCam(sec, cv, cam, opts) {
   return () => drag;
 }
 
+// ---------- Fuente "Ordenador": recorre la carpeta personal (solo nombres, nunca contenido) ----------
+const PC_SKIP = new Set(['node_modules', '__pycache__', 'venv', '.venv', 'snap', '.cache', 'Papelera', 'Trash', 'target', 'dist', 'build']);
+const fmtB = (b) => { let i = 0; while (b >= 1024 && i < 4) { b /= 1024; i++; } return (i ? b.toLocaleString('es-ES', { maximumFractionDigits: b < 10 ? 1 : 0 }) : b) + ' ' + ['B', 'KB', 'MB', 'GB', 'TB'][i]; };
+// anchura primero, por lotes y cediendo al bucle de eventos para no congelar Obsidian; no sigue enlaces simbólicos
+async function scanHome(on, dead) {
+  const fs = require('fs').promises, t0 = Date.now(), o = { names: [], dir: [], top: [], dirs: [''], tops: [], nd: 0, cut: '', ms: 0 };
+  const q = [[require('os').homedir(), 0, -1, 0]]; let head = 0, seen = 0; // [ruta, profundidad, cúmulo, id de carpeta]
+  while (head < q.length && !dead()) {
+    if (seen >= 300000) { o.cut = 'tope de entradas'; break; }
+    if (Date.now() - t0 > 20000) { o.cut = 'tope de tiempo'; break; }
+    const batch = q.slice(head, head + 24); head += batch.length;
+    const res = await Promise.all(batch.map((d) => fs.readdir(d[0], { withFileTypes: true }).catch(() => null)));
+    res.forEach((ents, bi) => {
+      if (!ents) return; const [dp, dep, tp, id] = batch[bi]; if (dep) o.nd++;
+      for (const e of ents) {
+        seen++; const nm = e.name; if (nm[0] === '.' || e.isSymbolicLink()) continue;
+        if (e.isDirectory()) {
+          if (PC_SKIP.has(nm) || dep >= 10) continue;
+          let t = tp; if (!dep) { t = o.tops.length; o.tops.push(nm); }
+          q.push([dp + '/' + nm, dep + 1, t, o.dirs.length]); o.dirs.push((id ? o.dirs[id] + '/' : '') + nm);
+        } else if (e.isFile()) { o.names.push(nm); o.dir.push(id); o.top.push(tp); }
+      }
+    });
+    on(o.names.length); await new Promise((r) => setTimeout(r, 0));
+  }
+  o.ms = Date.now() - t0; return o;
+}
+// modelo genérico {folders,nodes,links} para assign(): las 12 carpetas mayores con color y el resto en "Otras"
+function pcModel(s) {
+  const cnt = s.tops.map(() => 0); s.top.forEach((t) => { if (t >= 0) cnt[t]++; });
+  const big = cnt.map((c, i) => i).filter((i) => cnt[i] > 0).sort((a, b) => cnt[b] - cnt[a]).slice(0, 12), fi = s.tops.map(() => -1), pal = RAINBOW.concat('#f472b6');
+  const folders = big.map((t, i) => { fi[t] = i; return { name: s.tops[t], n: cnt[t], color: pal[i], i }; });
+  const otras = { name: 'Otras', n: s.names.length - folders.reduce((a, f) => a + f.n, 0), color: '#94a3b8', i: folders.length };
+  if (otras.n > 0 || !folders.length) folders.push(otras);
+  const nodes = s.names.map((nm, j) => { const t = s.top[j]; return { name: nm, d: s.dir[j], folder: t >= 0 && fi[t] >= 0 ? folders[fi[t]] : otras }; });
+  return { files: nodes, folders, nodes, links: [], nLinks: 0, nr: true };
+}
+
 // ---------- Universo: nube de partículas con un cúmulo por carpeta ----------
 class UniverseSec {
-  constructor(v) { this.v = v; this.cam = new Cam(); this.cam.zoom = 1.4; this.mt = 2; this.hover = -1; this.dragging = null; }
+  constructor(v) { this.v = v; this.cam = new Cam(); this.cam.zoom = 1.4; this.mt = 2; this.hover = -1; this.hp = -1; this.dragging = null; }
   mount(el) {
     const v = this.v, st = v.st; this.el = el; this.NP = clamp(+st.density || 6000, 1500, 14000); const NP = this.NP;
     this.cv = h(el, 'canvas', 'cb-canvas'); this.tip = h(el, 'div', 'cb-tip'); this.tip.style.display = 'none';
-    const ft = h(el, 'div', 'cb-foot-stats'); this.s1 = h(ft, 'div'); this.s2 = h(ft, 'div', 'is-dim');
-    h(el, 'div', 'cb-hint', 'Arrastra para girar · rueda para acercar · clic en un punto para abrir la nota');
+    const ft = h(el, 'div', 'cb-foot-stats'); this.s1 = h(ft, 'div'); this.s2 = h(ft, 'div', 'is-dim'); this.hint = h(el, 'div', 'cb-hint');
+    const ctl = h(el, 'div', 'cb-usrc'), sg = h(ctl, 'div', 'cb-seg'); this.segs = {}; this.v.plugin.uni = this;
+    if (Platform.isDesktopApp) [['vault', 'Vault'], ['pc', 'Ordenador']].forEach(([k, l]) => { this.segs[k] = btn(sg, 'cb-segb', l, () => this.setSource(k)); }); else sg.style.display = 'none';
+    this.rs = btn(ctl, 'cb-segb cb-rescan', 'Volver a explorar', () => this.pcStart(true)); this.lg = h(ctl, 'div', 'cb-legend');
     this.cur = new Float32Array(NP * 3); this.from = new Float32Array(NP * 3); this.delay = new Float32Array(NP);
     const r = rng(11); this.br = new Uint8Array(NP); for (let i = 0; i < NP; i++) { this.delay[i] = Math.random() * 0.3; this.br[i] = Math.floor(r() * 3); }
     this.X = new Float32Array(NP); this.Y = new Float32Array(NP); this.S = new Float32Array(NP);
     this.to = makeShape(st.shape, NP, 1); this.cur.set(this.to);
     this.drag = attachCam(this, this.cv, this.cam, {
-      onHover: (e) => this.onHover(e), onLeave: () => { this.hover = -1; this.tip.style.display = 'none'; },
-      onClick: () => { if (this.hover >= 0) v.core.open(this.notes[this.hover].path); }, onDrag: () => { this.tip.style.display = 'none'; },
+      onHover: (e) => this.onHover(e), onLeave: () => { this.hover = -1; this.hp = -1; this.tip.style.display = 'none'; },
+      onClick: () => { if (this.hp >= 0) this.pcOpen(this.pn[this.hp]); else if (this.hover >= 0) v.core.open(this.notes[this.hover].path); }, onDrag: () => { this.tip.style.display = 'none'; },
     });
     this.rebuild(); this.resize();
   }
-  destroy() {}
+  destroy() { if (this.v.plugin.uni === this) this.v.plugin.uni = null; }
   resize() { const f = this.v.fit(this.cv, this.el); this.w = f.w; this.h = f.h; this.dpr = f.dpr; }
-  setShape(k) { this.from.set(this.cur); this.to = makeShape(k, this.NP, 1); this.assign(); if (this.v.reduced) this.cur.set(this.to); else this.mt = 0; }
-  refresh() { this.rebuild(); }
+  setShape(k) { this.from.set(this.cur); this.to = makeShape(k, this.NP, 1); this.assign(); this.hover = this.hp = -1; this.tip.style.display = 'none'; if (this.v.reduced) this.cur.set(this.to); else this.mt = 0; }
+  refresh() { if (!this.isPc()) this.rebuild(); }
+  isPc() { return this.v.st.source === 'pc' && Platform.isDesktopApp; }
+  setSource(k) { this.v.st.source = k; this.v.save(); this.hover = this.hp = -1; this.tip.style.display = 'none'; this.rebuild(); }
+  // el escaneo vive en el plugin (solo en memoria) para que sobreviva al cambio de sección
+  pcStart(force) {
+    const p = this.v.plugin, old = p.pcs; if (old && (old.run || (old.s && !force))) return;
+    const job = p.pcs = { run: true, n: 0, s: null, m: null };
+    scanHome((n) => { job.n = n; p.uni && p.uni.pcUpd(); }, () => p.pcs !== job).catch(() => ({ names: [], dir: [], top: [], dirs: [''], tops: [], nd: 0, cut: '', ms: 0 }))
+      .then((s) => { if (p.pcs !== job) return; job.s = s; job.run = false; p.uni && p.uni.pcUpd(true); });
+    if (force) this.rebuild();
+  }
+  pcUpd(done) { if (!this.isPc()) return; if (done) this.rebuild(); else this.pcFoot(); }
+  pcFoot() {
+    const j = this.v.plugin.pcs, mk = (p, a, b) => { h(p, 'span', 'cb-num', a); h(p, 'span', 'is-dim', b); };
+    this.s1.innerHTML = ''; this.s2.innerHTML = '';
+    if (!j || j.run) { h(this.s1, 'span', 'is-dim', 'Explorando… '); mk(this.s1, (j ? j.n : 0).toLocaleString('es-ES'), ' archivos'); }
+    else { mk(this.s1, j.s.names.length.toLocaleString('es-ES'), ' archivos'); this.s1.appendChild(document.createTextNode(' · ')); mk(this.s1, j.s.nd.toLocaleString('es-ES'), ' carpetas'); }
+    h(this.s2, 'span', null, this.NP.toLocaleString('es-ES') + ' partículas' + (j && j.s && j.s.cut ? ' · exploración parcial (' + j.s.cut + ')' : ''));
+  }
   rebuild() {
-    this.m = this.v.core.model(); this.assign();
+    const pc = this.isPc(), p = this.v.plugin; if (pc && !p.pcs) this.pcStart();
+    const j = p.pcs; this.pcs = pc ? j.s : null;
+    this.m = !pc ? this.v.core.model() : j.s ? (j.m || (j.m = pcModel(j.s))) : { folders: [{ name: 'Explorando', n: 1, color: '#c9d4ff', i: 0 }], nodes: [], links: [], nLinks: 0, nr: true };
+    this.assign(); this.hover = this.hp = -1; this.tip.style.display = 'none';
+    for (const k in this.segs) this.segs[k].classList.toggle('is-on', (k === 'pc') === pc);
+    this.rs.style.display = pc ? '' : 'none'; this.rs.disabled = !!(j && j.run); this.lg.innerHTML = '';
+    if (pc && j.s) this.m.folders.forEach((f) => { const r = h(this.lg, 'div', 'cb-lrow'), d = h(r, 'span', 'cb-dot'); d.style.background = f.color; d.style.color = f.color; h(r, 'span', 'cb-trunc', f.name); });
+    this.hint.textContent = 'Arrastra para girar · rueda para acercar · clic en un punto para ' + (pc ? 'ver el archivo' : 'abrir la nota');
+    if (pc) return this.pcFoot();
     this.s1.innerHTML = ''; this.s2.innerHTML = '';
     const mk = (p, a, b) => { h(p, 'span', 'cb-num', a); h(p, 'span', 'is-dim', b); };
     mk(this.s1, this.m.files.length.toLocaleString('es-ES'), ' notas'); this.s1.appendChild(document.createTextNode(' · ')); mk(this.s1, this.m.nLinks.toLocaleString('es-ES'), ' enlaces');
@@ -809,8 +900,8 @@ class UniverseSec {
   }
   // reparte las partículas en cúmulos (uno por carpeta) y coloca las notas sobre ellas
   assign() {
-    const m = this.m, NP = this.NP, to = this.to, K = m.folders.length + 1, cols = m.folders.map((f) => f.color).concat('#c9d4ff');
-    const rest = m.nodes.filter((n) => !n.folder).length, w = m.folders.map((f) => Math.sqrt(f.n) + 1).concat(Math.sqrt(rest) + 0.6);
+    const m = this.m, NP = this.NP, to = this.to, x = m.nr ? 0 : 1, K = m.folders.length + x, cols = m.folders.map((f) => f.color).concat(x ? '#c9d4ff' : []); // x: cúmulo extra "sin carpeta" (solo notas)
+    const rest = x ? m.nodes.filter((n) => !n.folder).length : 0, w = m.folders.map((f) => (m.nr ? Math.log2(f.n + 2) : Math.sqrt(f.n)) + 1).concat(x ? Math.sqrt(rest) + 0.6 : []);
     const C = [], r = rng(3); let first = Math.floor(r() * NP) * 3; C.push([to[first], to[first + 1], to[first + 2]]);
     const dm = new Float32Array(400).fill(1e9), sub = []; for (let i = 0; i < 400; i++) sub.push(Math.floor(r() * NP) * 3);
     while (C.length < K) {
@@ -828,14 +919,38 @@ class UniverseSec {
     this.fills = cols.map((c) => [0, 1, 2].map((b) => 'rgba(' + mix(c, 0.15 + b * 0.18).join(',') + ',' + (0.30 + b * 0.14) + ')'));
     const ord = []; for (let i = 0; i < NP; i++) ord.push(i); ord.sort((a, b) => (cl[a] * 3 + this.br[a]) - (cl[b] * 3 + this.br[b])); this.ord = Uint32Array.from(ord);
     const cnt = new Array(K).fill(0);
-    this.notes = m.nodes.map((n) => {
-      const k = n.folder ? n.folder.i : K - 1, L = lists[k]; const j = cnt[k]++;
-      const p = L.length ? L[(j * 7) % L.length] : (j * 13) % NP; return { path: n.path, name: n.name, p, col: cols[k], cat: n.folder ? n.folder.name : 'Sin carpeta', nl: n.nl };
-    });
+    const np = new Int32Array(m.nodes.length); // partícula de cada nodo
+    m.nodes.forEach((n, j) => { const k = n.folder ? n.folder.i : K - 1, L = lists[k], c = cnt[k]++; np[j] = L.length ? L[(c * (L.length % 7 ? 7 : 1)) % L.length] : (c * 13) % NP; });
+    if (m.nr) { // archivos: sin círculo por nota; partícula -> primer archivo y cuántos comparten partícula
+      const pn = this.pn = new Int32Array(NP).fill(-1), pk = this.pk = new Uint16Array(NP);
+      np.forEach((p, j) => { if (pn[p] < 0) pn[p] = j; if (pk[p] < 65535) pk[p]++; }); this.notes = [];
+    } else {
+      this.pn = null;
+      this.notes = m.nodes.map((n, j) => { const k = n.folder ? n.folder.i : K - 1; return { path: n.path, name: n.name, p: np[j], col: cols[k], cat: n.folder ? n.folder.name : 'Sin carpeta', nl: n.nl }; });
+    }
     this.big = []; for (let i = 0; i < NP; i += 12) this.big.push(i);
+  }
+  pcRel(n) { return (this.pcs.dirs[n.d] ? this.pcs.dirs[n.d] + '/' : '') + n.name; }
+  pcHover(mx, my) {
+    const pn = this.pn, X = this.X, Y = this.Y, S = this.S; let best = -1, bd = 100;
+    for (let i = 0; i < this.NP; i++) { if (pn[i] < 0 || !S[i]) continue; const d = (X[i] - mx) ** 2 + (Y[i] - my) ** 2; if (d < bd) { bd = d; best = i; } }
+    const t = this.tip; t.style.display = best >= 0 ? 'block' : 'none'; this.cv.style.cursor = best >= 0 ? 'pointer' : '';
+    if (best >= 0) { t.style.left = X[best] + 14 + 'px'; t.style.top = Y[best] - 10 + 'px'; }
+    if (best === this.hp) return; this.hp = best; if (best < 0) return;
+    const n = this.m.nodes[pn[best]], rel = this.pcRel(n); t.innerHTML = ''; h(t, 'div', 'cb-tname', n.name);
+    const row = h(t, 'div', 'cb-tmeta'), d = h(row, 'span', 'cb-dot'); d.style.background = n.folder.color; d.style.color = n.folder.color; h(row, 'span', null, '~/' + rel);
+    const sz = h(t, 'div', 'cb-tmeta', pk(this.pk[best])); // el tamaño se pide al pasar el ratón (stat), no durante el escaneo
+    require('fs').promises.stat(require('path').join(require('os').homedir(), rel)).then((st) => { if (this.hp === best) sz.textContent = fmtB(st.size) + (this.pk[best] > 1 ? ' · ' + pk(this.pk[best]) : ''); }).catch(() => {});
+    function pk(c) { return c > 1 ? '+' + (c - 1) + ' más en este punto' : ''; }
+  }
+  pcOpen(j) {
+    const rel = this.pcRel(this.m.nodes[j]), abs = require('path').join(require('os').homedir(), rel); let base = '';
+    try { base = this.v.core.app.vault.adapter.getBasePath(); } catch (e) { /* sin ruta base */ }
+    try { const rf = base && abs.startsWith(base + '/') && this.v.core.app.vault.getAbstractFileByPath(abs.slice(base.length + 1)); if (rf) this.v.core.app.workspace.getLeaf(false).openFile(rf); else require('electron').shell.showItemInFolder(abs); } catch (e) { new Notice('No se pudo abrir el archivo.'); }
   }
   onHover(e) {
     const r = this.cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; let best = -1, bd = 120;
+    if (this.pn) return this.pcHover(mx, my);
     this.notes.forEach((n, i) => { const d = (this.X[n.p] - mx) ** 2 + (this.Y[n.p] - my) ** 2; if (this.S[n.p] && d < bd) { bd = d; best = i; } });
     this.hover = best;
     if (best >= 0) {
@@ -873,6 +988,7 @@ class UniverseSec {
       for (const [a, b] of this.m.links) { const pa = this.notes[a].p, pb = this.notes[b].p; if (this.S[pa] && this.S[pb]) { ctx.moveTo(this.X[pa], this.Y[pa]); ctx.lineTo(this.X[pb], this.Y[pb]); } }
       ctx.stroke();
     }
+    if (this.hp >= 0 && this.S[this.hp]) { const hp = this.hp, z = 6 * Math.max(0.7, this.S[hp] / base); ctx.globalAlpha = 1; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(this.X[hp], this.Y[hp], z, 0, 6.29); ctx.fill(); }
     this.notes.forEach((n, i) => {
       const s = this.S[n.p]; if (!s) return; const hot = i === this.hover, r = (hot ? 5.5 : 3) * Math.max(0.7, s / base);
       ctx.fillStyle = n.col; ctx.globalAlpha = 0.9; ctx.beginPath(); ctx.arc(this.X[n.p], this.Y[n.p], r * 1.9, 0, 6.29); ctx.globalAlpha = hot ? 0.5 : 0.28; ctx.fill();
@@ -1525,7 +1641,8 @@ class CustomSec {
     let g = grp('Color de acento'); const sr = h(g, 'div', 'cb-swatches'); ACCENTS.forEach((a) => { const b = btn(sr, 'cb-swatch' + (st.accent === a ? ' is-on' : ''), null, () => { st.accent = a; v.setAccent(a); v.save(); [...sr.children].forEach((x) => x.classList.toggle('is-on', x === b)); }); b.style.background = a; b.setAttribute('aria-label', 'Acento ' + a); });
     g = grp('Saludo'); const nr = h(g, 'div', 'cb-field'); h(nr, 'span', null, 'Nombre'); const ni = h(nr, 'input', 'cb-text'); ni.value = st.greet; ni.addEventListener('change', () => { st.greet = ni.value.trim(); v.save(); }); sw(g, 'Respuestas habladas (síntesis de voz)', 'voice');
     ConnSec.render(w, v);
-    g = grp('Densidad de partículas'); const dr = h(g, 'div', 'cb-chips2'); [['Ligera', 3000], ['Media', 6000], ['Alta', 9000]].forEach(([l, n]) => { const b = btn(dr, 'cb-chip2' + (st.density === n ? ' is-on' : ''), l + ' · ' + n.toLocaleString('es-ES'), () => { st.density = n; v.save(); [...dr.children].forEach((x) => x.classList.toggle('is-on', x === b)); }); });
+    g = grp('Densidad de partículas'); const dr = h(g, 'div', 'cb-chips2'); [['Ligera', 3000], ['Media', 6000], ['Alta', 9000], ['Muy alto', 12000]].forEach(([l, n]) => { const b = btn(dr, 'cb-chip2' + (st.density === n ? ' is-on' : ''), l + ' · ' + n.toLocaleString('es-ES'), () => { st.density = n; v.save(); [...dr.children].forEach((x) => x.classList.toggle('is-on', x === b)); }); });
+    if (Platform.isDesktopApp) { g = grp('Fuente del universo'); const fr = h(g, 'div', 'cb-chips2'); [['vault', 'Vault'], ['pc', 'Ordenador']].forEach(([k, l]) => { const b = btn(fr, 'cb-chip2' + ((st.source || 'vault') === k ? ' is-on' : ''), l, () => { st.source = k; v.save(); [...fr.children].forEach((x) => x.classList.toggle('is-on', x === b)); }); }); h(g, 'div', 'cb-psub', 'Ordenador: dibuja las carpetas y archivos de tu carpeta personal (solo nombres, nada se guarda ni se lee).'); }
     g = grp('Figura del universo'); const gr = h(g, 'div', 'cb-shapes'), bs = {}; SHAPES.forEach(([k, name]) => { const b = btn(gr, 'cb-shape' + (st.shape === k ? ' is-active' : ''), null, () => { st.shape = k; v.save(); for (const x in bs) bs[x].classList.toggle('is-active', x === k); }); const c = h(b, 'canvas', 'cb-mini'); c.width = 112; c.height = 76; h(b, 'span', null, name); bs[k] = b; this.mini(c, k); });
     sw(g, 'Giro automático', 'auto'); sw(g, 'Partículas', 'particles'); sw(g, 'Enlaces', 'links');
     g = grp('Notas fijadas'); const pl = h(g, 'div', 'cb-tblist'), paint = () => { pl.innerHTML = ''; if (!st.pinned.length) h(pl, 'div', 'cb-empty', 'Fija una nota para tenerla aquí'); st.pinned.forEach((p) => { const r = h(pl, 'div', 'cb-nrow'); const o = btn(r, 'cb-nopen', null, () => v.core.open(p)); h(o, 'span', 'cb-trunc', baseName(p)); const x = btn(r, 'cb-iconbtn', null, () => { st.pinned.splice(st.pinned.indexOf(p), 1); v.save(); v.updSide(); paint(); }); x.setAttribute('aria-label', 'Quitar'); icon(x, 'x'); }); }; paint();
@@ -1572,5 +1689,5 @@ module.exports = class CerebroPlugin extends Plugin {
     if (!ex) { if (sec) { this.settings.section = sec; } await leaf.setViewState({ type: VIEW, active: true }); }
     this.app.workspace.revealLeaf(leaf); if (ex && sec && leaf.view && leaf.view.go) leaf.view.go(sec);
   }
-  onunload() { this.app.workspace.detachLeavesOfType(VIEW); this.app.workspace.detachLeavesOfType(LEGACY); }
+  onunload() { this.pcs = null; this.app.workspace.detachLeavesOfType(VIEW); this.app.workspace.detachLeavesOfType(LEGACY); }
 };
