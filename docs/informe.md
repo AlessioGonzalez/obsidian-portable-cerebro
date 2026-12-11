@@ -1,6 +1,6 @@
 # Sistema de notas local y portable con Obsidian, un panel propio y escritura automática por agentes de IA
 
-**Fecha:** 2026-12-11 · **Versión del informe:** 2.0 · **Autor:** Autor · **Licencia:** MIT
+**Fecha:** 2026-12-11 · **Versión del informe:** 2.0 · **Autor:** Alessio Gonzalez · **Licencia:** MIT
 
 ![Universo 3D de Cerebro: cada punto es una nota y las líneas son sus enlaces](universo.gif)
 
@@ -368,5 +368,5 @@ Texto, figuras, código y scripts bajo licencia MIT. Obsidian es software de ter
 | Versión | Fecha | Cambios | Revisión |
 |---|---|---|---|
 | 2.0 | 2026-12-11 | Cerebro 4.2: modo Ordenador, 5 formas nuevas y densidad de 12.000 partículas. Planteamiento con criterios de éxito, métricas medidas, amenazas a la validez, nivel R1, abstract, glosario y licencia. Capturas tapadas con bloques opacos. | Subagente de calidad (código y casos límite) |
-| 1.0 | 2026-12-10 | Primera versión. | Autor |
+| 1.0 | 2026-12-10 | Primera versión. | Alessio Gonzalez |
 
