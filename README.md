@@ -4,7 +4,7 @@ Sistema de notas local con Obsidian que se abre desde un USB en Linux, Windows y
 
 ![Universo 3D de Cerebro: cada punto es una nota y las líneas son sus enlaces](docs/universo.gif)
 
-**[Leer el informe completo](docs/informe.md)** · [versión web](https://AlessioGonzalez.github.io/obsidian-portable-cerebro/)
+**[Leer el informe completo](docs/informe.md)** · [versión web con vídeo](https://AlessioGonzalez.github.io/obsidian-portable-cerebro/) · [vídeo en MP4](docs/Cerebro-video.mp4)
 
 ## Qué hay aquí
 
@@ -14,8 +14,9 @@ Sistema de notas local con Obsidian que se abre desde un USB en Linux, Windows y
 | [`lanzadores/`](lanzadores/) | `Obsidian.sh` (Linux), `Obsidian.command` (macOS) y `Obsidian.bat` (Windows) para usar Obsidian desde un USB exFAT |
 | [`cerebro/`](cerebro/) | El plugin Cerebro: `main.js`, `styles.css` y `manifest.json`, sin dependencias ni compilación |
 | [`agentes/`](agentes/) | Reglas para que Claude Code escriba en el vault con orden |
-| [`scripts/`](scripts/) | `buscar-datos-privados.sh`: comprueba que un vault no tiene correos, IP, IDs ni contraseñas antes de enseñarlo |
+| [`scripts/`](scripts/) | `buscar-datos-privados.sh`: comprueba que un vault no tiene correos, IP, IDs ni contraseñas antes de enseñarlo. `portada.py`: pone los botones de descarga y el vídeo en la cabecera de la versión web |
 | [`plantilla-vault/`](plantilla-vault/) | `Inicio.md` y una nota de privacidad para empezar |
+| [`video/`](video/) | El programa que genera el vídeo de la versión web: imagen, música y efectos hechos por código, sin recursos externos |
 
 ## Empezar en 3 pasos
 
