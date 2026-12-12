@@ -10,3 +10,5 @@ data.json
 # Sistema
 .DS_Store
 Thumbs.db
+# Generado por video/generar.sh
+build/
